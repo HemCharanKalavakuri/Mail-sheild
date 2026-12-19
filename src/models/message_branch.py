@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import torch
 import torch.nn as nn
-from transformers import AutoModel
+from transformers import AutoConfig, AutoModel
 
 from src.models.attention import AdditiveAttentionPooling, MaskedMeanPooling
 
@@ -20,9 +20,17 @@ class MessageBranch(nn.Module):
         lstm_layers: int = 1,
         dropout: float = 0.2,
         use_attention: bool = True,
+        initialize_pretrained: bool = True,
     ) -> None:
         super().__init__()
-        self.bert = AutoModel.from_pretrained(bert_model_name)
+        if initialize_pretrained:
+            self.bert = AutoModel.from_pretrained(bert_model_name)
+        else:
+            # Inference checkpoints contain the trained encoder weights. Build
+            # only the architecture here; loading the hub's legacy .bin archive
+            # can fail under newer PyTorch safe-unpickling defaults.
+            bert_config = AutoConfig.from_pretrained(bert_model_name)
+            self.bert = AutoModel.from_config(bert_config)
         bert_hidden = int(self.bert.config.hidden_size)
         self.bert_drop = nn.Dropout(dropout)
 

@@ -58,6 +58,7 @@ class HybridPhishingDetector(nn.Module):
         cfg: ModelConfig | None = None,
         fusion_mode: str = "gated",
         use_attention: bool = True,
+        initialize_pretrained: bool = True,
     ) -> None:
         super().__init__()
         cfg = cfg or ModelConfig()
@@ -89,6 +90,7 @@ class HybridPhishingDetector(nn.Module):
                 lstm_layers=cfg.msg_lstm_layers,
                 dropout=cfg.msg_dropout,
                 use_attention=use_attention,
+                initialize_pretrained=initialize_pretrained,
             )
 
         if fusion_mode == "gated":

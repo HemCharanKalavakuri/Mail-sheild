@@ -86,6 +86,7 @@ class PhishingInferencePipeline:
             cfg=self.cfg,
             fusion_mode=ckpt.get("fusion_mode", "gated"),
             use_attention=ckpt.get("use_attention", True),
+            initialize_pretrained=False,
         )
         model.load_state_dict(ckpt["state_dict"])
         model.eval()
